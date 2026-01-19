@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Toll Trip Planner - Plan & Lock Your Toll Costs</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <!-- Google Maps API -->
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBqlvyrBPeTW5bDgwf407G1J2ZxvNn3Ss4&libraries=places,directions"></script>
+    <!-- QR Code Library -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  </head>
+  <body>
+    <div class="app-container">
+      <!-- Header -->
+      <header class="app-header">
+        <h1><i class="fas fa-road"></i> Toll Trip Planner</h1>
+        <p class="subtitle">
+          See your toll gates and total cost before you drive
+        </p>
+      </header>
+
+      <!-- Main Content -->
+      <div class="main-content">
+        <!-- Left Panel: Controls -->
+        <div class="control-panel">
+          <!-- Route Selection -->
+          <div class="input-section">
+            <h2><i class="fas fa-route"></i> Plan Your Route</h2>
+
+            <div class="input-group">
+              <label for="start"
+                ><i class="fas fa-map-marker-alt"></i> From:</label
+              >
+              <input
+                type="text"
+                id="start"
+                placeholder="Enter starting location"
+                value="Johannesburg"
+              />
+              <button
+                class="locate-btn"
+                id="locate-me"
+                title="Use my current location"
+              >
+                <i class="fas fa-location-arrow"></i>
+              </button>
+            </div>
+
+            <div class="input-group">
+              <label for="destination"
+                ><i class="fas fa-flag-checkered"></i> To:</label
+              >
+              <input
+                type="text"
+                id="destination"
+                placeholder="Enter destination"
+                value="Pretoria"
+              />
+            </div>
+
+            <button id="show-route" class="primary-btn">
+              <i class="fas fa-directions"></i> Show Route
+            </button>
+          </div>
+
+          <!-- Vehicle Selection -->
+          <div class="vehicle-section">
+            <h2><i class="fas fa-car"></i> Select Vehicle Type</h2>
+            <div class="vehicle-options">
+              <div class="vehicle-option active" data-class="1">
+                <i class="fas fa-car"></i>
+                <span>Light Vehicle</span>
+                <small>Car, SUV, Bakkie</small>
+              </div>
+              <div class="vehicle-option" data-class="2">
+                <i class="fas fa-shuttle-van"></i>
+                <span>Minibus / Medium</span>
+                <small>Minibus, LDV</small>
+              </div>
+              <div class="vehicle-option" data-class="3">
+                <i class="fas fa-truck"></i>
+                <span>Heavy Vehicle</span>
+                <small>Truck, Bus</small>
+              </div>
+              <div class="vehicle-option" data-class="4">
+                <i class="fas fa-trailer"></i>
+                <span>Extra Heavy</span>
+                <small>Articulated</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Toll Calculation Results -->
+          <div
+            class="results-section"
+            id="results-section"
+            style="display: none"
+          >
+            <h2><i class="fas fa-coins"></i> Toll Calculation</h2>
+
+            <div class="toll-summary">
+              <div class="summary-row">
+                <span>Vehicle Class:</span>
+                <strong id="selected-vehicle">Light Vehicle</strong>
+              </div>
+              <div class="summary-row">
+                <span>Toll Gates on Route:</span>
+                <strong id="toll-count">0</strong>
+              </div>
+            </div>
+
+            <div class="toll-gates-list" id="toll-gates-list">
+              <!-- Dynamic content: toll gates will be added here -->
+            </div>
+
+            <div class="total-cost">
+              <span>Total Toll Cost:</span>
+              <strong id="total-cost">R0.00</strong>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+              <button id="lock-trip" class="secondary-btn">
+                <i class="fas fa-lock"></i> Lock This Trip Cost
+              </button>
+              <button id="reset-trip" class="text-btn">
+                <i class="fas fa-redo"></i> Start Over
+              </button>
+            </div>
+
+            <p class="disclaimer">
+              <i class="fas fa-info-circle"></i>
+              This is a planning tool. Prices shown are for demonstration
+              purposes.
+            </p>
+          </div>
+
+          <!-- Trip Lock Confirmation -->
+          <div
+            class="confirmation-section"
+            id="confirmation-section"
+            style="display: none"
+          >
+            <h2><i class="fas fa-check-circle"></i> Trip Locked</h2>
+
+            <div class="trip-details">
+              <div class="detail-row">
+                <i class="fas fa-route"></i>
+                <div>
+                  <small>Route</small>
+                  <p id="locked-route">Johannesburg → Pretoria</p>
+                </div>
+              </div>
+              <div class="detail-row">
+                <i class="fas fa-car"></i>
+                <div>
+                  <small>Vehicle</small>
+                  <p id="locked-vehicle">Light Vehicle</p>
+                </div>
+              </div>
+              <div class="detail-row">
+                <i class="fas fa-toll"></i>
+                <div>
+                  <small>Toll Gates</small>
+                  <p id="locked-gates">3 gates</p>
+                </div>
+              </div>
+              <div class="detail-row">
+                <i class="fas fa-money-bill-wave"></i>
+                <div>
+                  <small>Total Cost</small>
+                  <p id="locked-cost">R86.50</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="trip-code-section">
+              <h3>Your Trip Code</h3>
+              <div class="trip-code" id="trip-code">TP-JHBPTA-7F3A9</div>
+              <p class="code-help">
+                Save this code to reference your locked trip
+              </p>
+
+              <div class="qr-container" id="qr-container">
+                <!-- QR Code will be generated here -->
+              </div>
+            </div>
+
+            <div class="confirmation-actions">
+              <button id="copy-code" class="primary-btn">
+                <i class="fas fa-copy"></i> Copy Code
+              </button>
+              <button id="new-trip" class="secondary-btn">
+                <i class="fas fa-plus"></i> Plan New Trip
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Panel: Map -->
+        <div class="map-container">
+          <div id="map"></div>
+          <div class="map-overlay">
+            <div class="map-stats">
+              <div class="stat">
+                <i class="fas fa-road"></i>
+                <span id="distance">0 km</span>
+              </div>
+              <div class="stat">
+                <i class="fas fa-clock"></i>
+                <span id="duration">0 min</span>
+              </div>
+              <div class="stat">
+                <i class="fas fa-toll"></i>
+                <span id="toll-count-map">0 tolls</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer class="app-footer">
+        <p>
+          <strong>Toll Trip Planner</strong> • This is a planning and
+          cost-estimation tool • Not an official toll payment system • Demo
+          prototype v1.0
+        </p>
+      </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="toll-data.js"></script>
+    <script src="utils.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
